@@ -1013,10 +1013,11 @@ function readKeys(){human.drive=clamp((keys.d||keys.arrowright?1:0)-(keys.a||key
 <script>
 /* ---------- Save: kept in this browser, and in the page's private per-player storage where Claude offers it ---------- */
 const KEY='ridgeline-duel';
-const fresh=()=>({t:0,coins:0,tanks:['rook'],weps:{shell:0,skipper:0,splitter:0},ammo:['standard'],lo:{tank:'rook',paint:0,ws:['skipper','splitter'],ammo:'standard'},lo2:{tank:'rook',paint:1,ws:['skipper','splitter'],ammo:'standard'},nick:'',sound:true,map:'dunes',diff:0,fair:false,won:0,played:0,spd:1,wk:1});
+const GIFT=10000; // everyone starts with this; a save from before the gift gets it once
+const fresh=()=>({t:0,coins:GIFT,gift:1,tanks:['rook'],weps:{shell:0,skipper:0,splitter:0},ammo:['standard'],lo:{tank:'rook',paint:0,ws:['skipper','splitter'],ammo:'standard'},lo2:{tank:'rook',paint:1,ws:['skipper','splitter'],ammo:'standard'},nick:'',sound:true,map:'dunes',diff:0,fair:false,won:0,played:0,spd:1,wk:1});
 function tidy(o){
   const d=fresh();if(!o||typeof o!=='object')return d;const s={...d,...o};
-  s.coins=Math.max(0,s.coins|0);s.tanks=[...new Set(['rook',...(Array.isArray(s.tanks)?s.tanks:[])])].filter(k=>Object.hasOwn(TANKS,k));s.ammo=[...new Set(['standard',...(Array.isArray(s.ammo)?s.ammo:[])])].filter(k=>Object.hasOwn(AMMO,k));
+  s.coins=Math.max(0,o.coins|0)+(o.gift?0:GIFT);s.gift=1;s.tanks=[...new Set(['rook',...(Array.isArray(s.tanks)?s.tanks:[])])].filter(k=>Object.hasOwn(TANKS,k));s.ammo=[...new Set(['standard',...(Array.isArray(s.ammo)?s.ammo:[])])].filter(k=>Object.hasOwn(AMMO,k));
   const w={...d.weps};for(const k in s.weps||{})if(Object.hasOwn(WEAPONS,k))w[k]=clamp(s.weps[k]|0,0,3);s.weps=w;
   for(const k of['lo','lo2']){const l=cleanLo(s[k]);s[k]={tank:s.tanks.includes(l.tank)?l.tank:'rook',paint:l.paint,ammo:s.ammo.includes(l.ammo)?l.ammo:'standard',ws:l.ws.every(x=>x in w)?l.ws:d.lo.ws}}
   s.nick=String(s.nick||'').slice(0,16);if(!Object.hasOwn(MAPS,s.map))s.map='dunes';s.diff=clamp(s.diff|0,0,2);s.spd=Number.isFinite(s.spd)?clamp(s.spd,.25,3):1;s.wk=Number.isFinite(s.wk)?clamp(s.wk,0,3):1;return s;
